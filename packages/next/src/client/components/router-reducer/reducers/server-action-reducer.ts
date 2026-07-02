@@ -519,7 +519,10 @@ export function serverActionReducer(
           // during dynamic data fetch, the retry handler will traverse the
           // known route tree to mark the entry as having a dynamic rewrite.
           null,
-          // A server action redirect is not a tracked router transition.
+          // TODO: Add perf tracking for navigations caused by server actions
+          // (redirects). No transition `start` is emitted for them yet, so
+          // there is no transition id to thread through, and they never
+          // report a commit.
           null
         )
       }
@@ -537,7 +540,8 @@ export function serverActionReducer(
         freshnessPolicy,
         scrollBehavior,
         navigateType,
-        // A server action redirect is not a tracked router transition.
+        // TODO: Add perf tracking for navigations caused by server actions
+        // (redirects). See the matching TODO on navigateToKnownRoute above.
         null
       )
     },
