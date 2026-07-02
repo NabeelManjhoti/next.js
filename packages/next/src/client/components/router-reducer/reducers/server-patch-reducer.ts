@@ -70,7 +70,7 @@ export function serverPatchReducer(
     // typically a retry after a previous mismatch, so the route was already
     // marked as having a dynamic rewrite when the mismatch was detected.
     null,
-    // No transition id: a retry is an internal correction, not a user
+    // No pending transition: a retry is an internal correction, not a user
     // navigation. The timeline: the user's navigation optimistically committed
     // a predicted route tree (HistoryUpdater applied it, which emitted that
     // transition's `commit` event and removed it from the pending buffer).
