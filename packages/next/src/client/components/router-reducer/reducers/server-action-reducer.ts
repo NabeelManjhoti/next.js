@@ -518,11 +518,6 @@ export function serverActionReducer(
           // have the route tree from the server response. If a mismatch occurs
           // during dynamic data fetch, the retry handler will traverse the
           // known route tree to mark the entry as having a dynamic rewrite.
-          null,
-          // TODO: Add perf tracking for navigations caused by server actions
-          // (redirects). No transition `start` is emitted for them yet, so
-          // there is no pending transition to thread through, and they never
-          // report a commit.
           null
         )
       }
@@ -539,10 +534,7 @@ export function serverActionReducer(
         nextUrl,
         freshnessPolicy,
         scrollBehavior,
-        navigateType,
-        // TODO: Add perf tracking for navigations caused by server actions
-        // (redirects). See the matching TODO on navigateToKnownRoute above.
-        null
+        navigateType
       )
     },
     (e: any) => {
