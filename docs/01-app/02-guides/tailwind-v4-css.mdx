@@ -1,0 +1,220 @@
+---
+title: How to install Tailwind CSS v4 in your Next.js application
+nav_title: Tailwind CSS v4
+description: Style your Next.js Application using Tailwind CSS v4.
+---
+
+This guide walks you through installing [Tailwind CSS v4](https://tailwindcss.com) in your Next.js application. Tailwind v4 introduces a CSS-first configuration model, a Rust-based engine (Lightning CSS), automatic content detection, and many other improvements over v3.
+
+> **Good to know:** If you need to use Tailwind CSS v3 for broader browser support, see the [Tailwind CSS v3](/docs/app/guides/tailwind-v3-css) guide.
+
+## Installing Tailwind CSS
+
+Install Tailwind CSS v4 and the PostCSS plugin:
+
+```bash filename="terminal"
+npm install tailwindcss @tailwindcss/postcss
+```
+
+```bash filename="terminal"
+pnpm add tailwindcss @tailwindcss/postcss
+```
+
+```bash filename="terminal"
+yarn add tailwindcss @tailwindcss/postcss
+```
+
+```bash filename="terminal"
+bun add tailwindcss @tailwindcss/postcss
+```
+
+## Configure PostCSS
+
+Create or update your `postcss.config.mjs` file to use the Tailwind CSS PostCSS plugin:
+
+```js filename="postcss.config.mjs"
+/** @type {import('postcss-load-config').Config} */
+const config = {
+  plugins: {
+    '@tailwindcss/postcss': {},
+  },
+}
+
+export default config
+```
+
+## Import Tailwind CSS
+
+Replace the contents of your global CSS file (e.g. `app/globals.css`) with a single `@import` statement:
+
+```css filename="app/globals.css"
+@import "tailwindcss";
+```
+
+This single import replaces the v3 directives (`@tailwind base`, `@tailwind components`, `@tailwind utilities`). Tailwind v4 automatically detects your template files — there is no `content` array to configure.
+
+### Import in layout
+
+Your root layout should already import the global stylesheet:
+
+```tsx filename="app/layout.tsx" switcher
+import './globals.css'
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
+```
+
+```jsx filename="app/layout.js" switcher
+import './globals.css'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
+```
+
+For the Pages Router, import the CSS file in your `pages/_app.js`:
+
+```jsx filename="pages/_app.js"
+import '@/styles/globals.css'
+
+export default function MyApp({ Component, pageProps }) {
+  return <Component {...pageProps} />
+}
+```
+
+## Customizing your theme
+
+Use the `@theme` directive in your CSS to define design tokens. Every token becomes both a CSS custom property and a Tailwind utility class:
+
+```css filename="app/globals.css"
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #6366f1;
+  --color-primary-dark: #4f46e5;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Satoshi', sans-serif;
+  --breakpoint-3xl: 120rem;
+  --radius-4xl: 2rem;
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+}
+```
+
+The theme values above generate utilities such as `bg-primary`, `text-primary-dark`, `font-display`, `3xl:flex`, `rounded-4xl`, and `ease-snappy` automatically.
+
+> **Tips:**
+> - Use `oklch()` colors for wider gamut support and consistent lightness
+> - Tokens defined in `@theme` are also available as native CSS variables (`var(--color-primary)`)
+> - To extend the default theme without replacing it, your `@theme` block is additive by default
+
+## Dark mode
+
+Tailwind v4 supports dark mode using a CSS media query by default. For class-based dark mode (the most common pattern with Next.js), use the `@variant` directive:
+
+```css filename="app/globals.css"
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: oklch(0.97 0.01 260);
+  --color-surface-dark: oklch(0.21 0.03 260);
+}
+```
+
+Now you can toggle dark mode by adding the `dark` class to your `<html>` element, and use `dark:` variants:
+
+```tsx
+<div className="bg-surface dark:bg-surface-dark">
+  <p className="text-gray-900 dark:text-gray-100">Content</p>
+</div>
+```
+
+## Custom utilities
+
+Create custom utility classes using the `@utility` directive:
+
+```css filename="app/globals.css"
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+```
+
+```tsx
+<p className="text-balance">This text wraps evenly.</p>
+```
+
+## Using Tailwind plugins
+
+Tailwind v4 uses a new plugin system via the `@plugin` directive. For example, to add [typography](https://github.com/tailwindlabs/tailwindcss-typography) styles:
+
+```bash filename="terminal"
+npm install @tailwindcss/typography
+```
+
+```css filename="app/globals.css"
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+```
+
+## Using utility classes
+
+Once installed, use Tailwind utility classes directly in your components:
+
+```tsx filename="app/page.tsx" switcher
+export default function Page() {
+  return (
+    <h1 className="text-3xl font-bold underline text-primary">
+      Hello, Next.js!
+    </h1>
+  )
+}
+```
+
+```jsx filename="app/page.js" switcher
+export default function Page() {
+  return (
+    <h1 className="text-3xl font-bold underline text-primary">
+      Hello, Next.js!
+    </h1>
+  )
+}
+```
+
+## Migration from Tailwind CSS v3
+
+If you are migrating an existing project from Tailwind CSS v3, here are the key changes:
+
+| v3 | v4 |
+|---|---|
+| `tailwind.config.js` with `content` array | `@theme` in CSS — no config file needed |
+| `@tailwind base`, `@tailwind components`, `@tailwind utilities` | `@import "tailwindcss"` |
+| `tailwindcss`, `postcss`, `autoprefixer` packages | `tailwindcss`, `@tailwindcss/postcss` |
+| `extend` in config | `@theme` is additive by default |
+| `dark: "class"` in config | `@variant dark (&:where(.dark, .dark *))` |
+| Custom utilities via `plugin()` | `@utility` directive |
+| Plugins via `plugins: []` in config | `@plugin` directive |
+
+## Usage with Turbopack
+
+Tailwind CSS v4 and the PostCSS plugin are fully supported with Turbopack, just like v3. No additional configuration is needed.
